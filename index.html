@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>神様のバランス調整｜あなたの長所には、神様が決めた代償がある。</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<!-- 天界背景エフェクト -->
+<div class="celestial-bg" aria-hidden="true">
+<div class="sunburst"></div>
+<div class="stars"></div>
+<div class="cloud cloud-1"></div>
+<div class="cloud cloud-2"></div>
+</div>
+<!-- 審査中オーバーレイ（レアリティ別＆隠しイベント演出用） -->
+<div id="judgingOverlay" class="judging-overlay hidden" role="status" aria-live="polite">
+<div id="magicCircle" class="magic-circle"></div>
+<div id="judgingLight" class="judging-light"></div>
+<div id="sparkleLayer" class="sparkle-layer" aria-hidden="true"></div>
+<p id="judgingRarityBanner" class="judging-rarity-banner hidden"></p>
+<p id="judgingText" class="judging-text">天界の天秤があなたの魂を測っています……</p>
+</div>
+<!-- 新規称号獲得トースト -->
+<div id="titleToast" class="title-toast hidden" role="status" aria-live="polite">
+<div class="title-toast-label">✦ 隠し称号を獲得しました ✦</div>
+<div id="titleToastName" class="title-toast-name"></div>
+<div id="titleToastDesc" class="title-toast-desc"></div>
+</div>
+<main class="container">
+<!-- トップバー（効果音＆画面切替タブ） -->
+<div class="top-bar">
+<nav class="nav-tabs" aria-label="メニュー切替">
+<button type="button" id="tabPlay" class="nav-tab active" data-view="play">⚖️ 審査</button>
+<button type="button" id="tabDex" class="nav-tab" data-view="dex">📖 短所図鑑</button>
+<button type="button" id="tabTitles" class="nav-tab" data-view="titles">🏅 称号</button>
+</nav>
+<button type="button" id="soundToggleBtn" class="sound-toggle" aria-pressed="true">
+<span id="soundIcon">🔊</span>
+<span id="soundLabel">効果音：ON</span>
+</button>
+</div>
+<!-- ヘッダー -->
+<header class="hero">
+<div class="emblem">✦ CELESTIAL BALANCE ✦</div>
+<h1 class="game-title">神様のバランス調整</h1>
+<p class="catchcopy">「あなたの長所には、神様が決めた代償がある。」</p>
+</header>
+<!-- ===== ビュー1：審査＆結果 ===== -->
+<div id="viewPlay">
+<!-- 入力セクション -->
+<section id="inputSection" class="panel input-panel">
+<label for="strengthInput" class="input-label">
+         あなたの長所を1つ教えてください。
+</label>
+<p class="input-hint">神様がその長所の強さを見極め、釣り合うだけの「短所」を授けます。</p>
+<form id="balanceForm" novalidate>
+<div class="input-wrapper">
+<input
+             type="text"
+             id="strengthInput"
+             name="strength"
+             maxlength="30"
+             placeholder="例：優しい、努力家、誰とでも仲良くなれる"
+             autocomplete="off"
+             required
+           />
+<span id="charCount" class="char-count">0 / 30</span>
+</div>
+<!-- クイック入力チップ -->
+<div class="preset-chips" aria-label="長所の入力例">
+<button type="button" class="chip" data-value="優しい">優しい</button>
+<button type="button" class="chip" data-value="頭がいい">頭がいい</button>
+<button type="button" class="chip" data-value="努力家">努力家</button>
+<button type="button" class="chip" data-value="誰とでも仲良くなれる">誰とでも仲良くなれる</button>
+<button type="button" class="chip" data-value="行動力がある">行動力がある</button>
+<button type="button" class="chip" data-value="責任感が強い">責任感が強い</button>
+</div>
+<p id="errorMessage" class="error-message" role="alert"></p>
+<button type="submit" id="submitBtn" class="btn-primary">
+<span class="btn-icon">⚖️</span>
+           神様に審査してもらう
+</button>
+</form>
+</section>
+<!-- 結果表示セクション -->
+<section id="resultSection" class="result-section hidden" aria-live="polite">
+<div id="resultCard" class="result-card rarity-N">
+<div id="specialEventBanner" class="special-event-banner hidden">
+           ✦ 神様の気まぐれ ✦
+</div>
+<div class="card-header">
+<span id="resultCategoryBadge" class="category-badge">分類：優しさ・思いやり</span>
+<span id="resultRarityBadge" class="rarity-badge">N</span>
+</div>
+<div class="strength-box">
+<span class="box-label">申告された長所</span>
+<p id="resultStrength" class="strength-value">優しい</p>
+</div>
+<div class="scale-divider">
+<span>⚖️ 天秤の均衡調整 ⚖️</span>
+</div>
+<p id="resultLeadSentence" class="lead-sentence">あなたのバランス調整として与えられた短所は……</p>
+<div class="weakness-box">
+<h2 id="resultWeaknessTitle" class="weakness-title">人に気を遣いすぎて疲れる</h2>
+<p id="resultWeaknessDesc" class="weakness-desc">
+             相手の顔色を1ミリ単位で読み取るあまり、帰宅後にはHPがゼロになっている。
+</p>
+</div>
+<div class="god-comment-box">
+<div class="god-avatar">👑 神様のお言葉</div>
+<p id="resultGodComment" class="god-comment">
+             「優しすぎるのも考えものじゃ。たまには自分の機嫌も取ってやりなさい。」
+</p>
+</div>
+<div class="card-footer">
+<span>神様のバランス調整</span>
+<span id="resultIdTag">#W-001</span>
+</div>
+</div>
+<!-- SNS拡散エリア（画像保存＋X共有） -->
+<div class="share-panel">
+<div class="share-buttons-row">
+<button type="button" id="shareXBtn" class="btn-x-share">
+             𝕏 で結果を共有する
+</button>
+<button type="button" id="saveImageBtn" class="btn-gold-outline">
+             🖼️ 結果カードを画像保存
+</button>
+</div>
+<div class="share-preview-box">
+<div class="share-preview-header">
+<span>自動生成されたX投稿文</span>
+<button type="button" id="copyShareTextBtn" class="mini-copy-btn">テキストをコピー</button>
+</div>
+<pre id="shareTextPreview" class="share-text-preview"></pre>
+</div>
+<p id="imageStatusMsg" class="image-status-msg" role="status"></p>
+<div id="generatedImagePreviewWrap" class="preview-wrap hidden">
+<p class="preview-caption">※ ダウンロードされない場合は、画像を長押し（PCは右クリック）して保存してください。</p>
+<img id="generatedImagePreview" alt="神様のバランス調整 結果カード画像" />
+</div>
+</div>
+<!-- 抽選アクションボタン -->
+<div class="result-actions">
+<button type="button" id="retryBtn" class="btn-primary">
+           別の長所で審査を受ける
+</button>
+<button type="button" id="rerollSameBtn" class="btn-secondary">
+           同じ長所で再審査する
+</button>
+</div>
+</section>
+</div>
+<!-- ===== ビュー2：短所図鑑 ===== -->
+<section id="viewDex" class="panel subview-panel hidden" aria-label="短所図鑑">
+<div class="subview-header">
+<h2 class="subview-title">📖 短所図鑑</h2>
+<p class="subview-sub">獲得した代償の記録（ブラウザ内に自動保存されます）</p>
+</div>
+<div id="dexSummaryBox" class="dex-summary-box">
+<div class="dex-main-rate">
+<span>収集率</span>
+<strong id="dexRateValue">0.0%</strong>
+<span id="dexCountText">(0 / 300)</span>
+</div>
+<div id="dexRarityBreakdown" class="dex-rarity-grid"></div>
+</div>
+<div class="dex-filter-bar" role="group" aria-label="レアリティ絞り込み">
+<button type="button" class="filter-btn active" data-filter="ALL">すべて</button>
+<button type="button" class="filter-btn" data-filter="N">N</button>
+<button type="button" class="filter-btn" data-filter="R">R</button>
+<button type="button" class="filter-btn" data-filter="SR">SR</button>
+<button type="button" class="filter-btn" data-filter="SSR">SSR</button>
+<button type="button" class="filter-btn" data-filter="UR">UR</button>
+</div>
+<div id="dexList" class="dex-list"></div>
+</section>
+<!-- ===== ビュー3：隠し称号 ===== -->
+<section id="viewTitles" class="panel subview-panel hidden" aria-label="隠し称号">
+<div class="subview-header">
+<h2 class="subview-title">🏅 隠し称号</h2>
+<p id="titleProgressText" class="subview-sub">獲得済み：0 / 0</p>
+</div>
+<div class="stats-strip">
+<div class="stat-pill">
+<span>累計審査回数</span>
+<strong id="statDrawCount">0</strong>
+</div>
+<div class="stat-pill">
+<span>SSR獲得数</span>
+<strong id="statSsrCount">0</strong>
+</div>
+<div class="stat-pill">
+<span>UR獲得数</span>
+<strong id="statUrCount">0</strong>
+</div>
+</div>
+<div id="titleList" class="title-list"></div>
+</section>
+<!-- 提供割合フッター -->
+<footer class="app-footer">
+<details class="rates-details">
+<summary>天界の審査確率（提供割合）を見る</summary>
+<ul class="rates-list">
+<li><span class="tag tag-N">N</span> 50%：日常的で笑える欠点</li>
+<li><span class="tag tag-R">R</span> 28%：あるある・少し辛辣</li>
+<li><span class="tag tag-SR">SR</span> 15%：性格の弱点・図星</li>
+<li><span class="tag tag-SSR">SSR</span> 6%：人生・人間関係の核心</li>
+<li><span class="tag tag-UR">UR</span> 1%：魂の核心を突く強烈な代償</li>
+<li><span class="tag tag-EVENT">気まぐれ</span> 別枠：神様の手違い・お気に入り・嫉妬・祝福</li>
+</ul>
+</details>
+<p class="copyright">神様のバランス調整</p>
+</footer>
+</main>
+<!-- 画像生成用Canvas（非表示） -->
+<canvas id="shareCanvas" width="1080" height="1350" class="hidden"></canvas>
+<script src="app.js"></script>
+</body>
+</html>
